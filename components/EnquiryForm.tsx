@@ -1,5 +1,6 @@
 import { opportunities } from "@/lib/opportunities";
-import { serviceNames, site } from "@/lib/site";
+import { serviceDetails } from "@/lib/service-details";
+import { site } from "@/lib/site";
 
 // Step 1: layout and fields only. Nothing is sent yet, so the button stays disabled.
 // A disabled submit button also stops the Enter key from submitting the form.
@@ -18,7 +19,8 @@ function Required() {
   );
 }
 
-export default function EnquiryForm() {
+// defaultService: a value from lib/enquiry-options.ts (e.g. from ?service=), or "" for nothing selected.
+export default function EnquiryForm({ defaultService = "" }: { defaultService?: string }) {
   return (
     <form method="post" className="mt-2">
       <p className="text-sm text-muted">Fields marked * are required.</p>
@@ -56,7 +58,7 @@ export default function EnquiryForm() {
             Preferred Service
             <Required />
           </label>
-          <select id="service" name="service" required defaultValue="" className={field}>
+          <select id="service" name="service" required defaultValue={defaultService} className={field}>
             <option value="" disabled>
               Select an option
             </option>
@@ -68,9 +70,9 @@ export default function EnquiryForm() {
               ))}
             </optgroup>
             <optgroup label="Our services">
-              {serviceNames.map((name) => (
-                <option key={name} value={name}>
-                  {name}
+              {serviceDetails.map((s) => (
+                <option key={s.slug} value={s.slug}>
+                  {s.title}
                 </option>
               ))}
             </optgroup>
@@ -91,11 +93,11 @@ export default function EnquiryForm() {
             Preferred Time
             <Required />
           </label>
-          <input id="time" name="time" type="time" required min="09:00" max="17:00" aria-describedby="time-hint" className={field} />
+          <input id="time" name="time" type="time" required min="09:00" max="18:00" aria-describedby="time-hint" className={field} />
         </div>
 
         <p id="time-hint" className="-mt-3 text-xs text-muted sm:col-span-2">
-          {site.hours}, Lagos time. This is a request, not a confirmed booking.
+          Our hours: {site.hours}. This is a request, not a confirmed booking.
         </p>
 
         <fieldset className="sm:col-span-2">

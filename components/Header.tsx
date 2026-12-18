@@ -1,14 +1,20 @@
 "use client"; // uses useState for the mobile menu
 
+import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { navLinks } from "@/lib/site";
 
 const cta =
-  "rounded-lg bg-navy px-5 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-white hover:bg-navy/90";
+  "btn rounded-lg bg-navy px-5 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-white hover:bg-navy/90";
 
 export default function Header() {
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+  // "/" only matches the homepage; other links also match their sub-pages.
+  const isActive = (href: string) =>
+    href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/");
   const close = () => setOpen(false);
 
   return (
@@ -18,15 +24,25 @@ export default function Header() {
           href="/"
           onClick={close}
           aria-label="ILYFE Global Consults Ltd, home"
-          className="flex items-center gap-4"
+          className="flex items-center gap-3"
         >
-          <span className="font-display text-4xl leading-none tracking-tight text-ink">
-            ILYFE
+          {/* Gold, transparent-background version of the logo (public/logo-gold.png). Decorative: the link has the label. */}
+          <Image
+            src="/logo-gold.png"
+            alt=""
+            width={510}
+            height={476}
+            priority
+            className="h-11 w-auto sm:h-14"
+          />
+          <span className="flex flex-col">
+            <span className="font-display text-3xl leading-none tracking-tight text-ink sm:text-4xl">
+              ILYFE
+            </span>
+            <span className="mt-1 text-[9px] font-medium uppercase tracking-[0.2em] text-ink sm:text-[11px]">
+              Global Consults Ltd
+            </span>
           </span>
-          <span className="hidden text-[11px] font-medium uppercase tracking-[0.2em] text-ink sm:block">
-            Global Consults Ltd
-          </span>
-          <span aria-hidden className="hidden h-px w-14 bg-gold 2xl:block" />
         </Link>
 
         <nav aria-label="Main" className="hidden items-center gap-7 xl:flex">
@@ -34,7 +50,10 @@ export default function Header() {
             <Link
               key={l.href}
               href={l.href}
-              className="text-xs font-medium uppercase tracking-[0.14em] text-ink hover:text-gold-text"
+              aria-current={isActive(l.href) ? "page" : undefined}
+              className={`border-b-2 pb-1 text-xs font-medium uppercase tracking-[0.14em] hover:text-gold-text ${
+                isActive(l.href) ? "border-gold text-navy" : "border-transparent text-ink"
+              }`}
             >
               {l.label}
             </Link>
@@ -67,7 +86,10 @@ export default function Header() {
                 <Link
                   href={l.href}
                   onClick={close}
-                  className="block border-b border-line py-3 text-sm font-medium uppercase tracking-[0.14em] text-ink"
+                  aria-current={isActive(l.href) ? "page" : undefined}
+                  className={`block border-b border-line py-3 text-sm font-medium uppercase tracking-[0.14em] ${
+                    isActive(l.href) ? "border-l-2 border-l-gold pl-3 text-navy" : "text-ink"
+                  }`}
                 >
                   {l.label}
                 </Link>
